@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="One account. Three coding assistants. Two projects. AI Usage Ledger brings their usage records into a local SQLite database so you can follow the work back to each project."><meta name="theme-color" content="#19213b"><title>Which project used the tokens?</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#19213b;--cream:#f3eee3;--gold:#ffc21a;--pink:#ff5595;--accent:var(--gold)}
+body{margin:0;background:var(--ink);color:var(--cream);font:17px Arial,sans-serif;overflow:hidden}
+main{width:min(100%,1700px);margin:auto;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(10px,2.1vh,28px);padding:max(4px,env(safe-area-inset-top)) clamp(15px,4.7vw,86px) max(env(safe-area-inset-bottom),clamp(16px,3.8vh,44px))}
+#dots{position:fixed;inset:0;pointer-events:none;z-index:-1}
+header,footer,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{font-size:clamp(17px,2vw,24px);letter-spacing:-.05em;line-height:1.04}
+header b:before{content:'◍ ';color:var(--accent)}
+button,a{color:inherit;border:1px solid #ffffff62;font:600 15px/1.1 Arial,sans-serif;cursor:pointer;background:transparent;min-height:42px;border-radius:32px;text-decoration:none;padding:11px 18px;white-space:nowrap;transition:background .2s}
+button:hover,a:hover{background:#ffffff17}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+button:disabled{opacity:.34;cursor:default}
+#next{background:var(--accent);border-color:transparent;color:#111a30;min-width:112px}
+#next:hover{filter:brightness(1.09)}
+#back{font-size:20px;line-height:16px}
+#method{color:var(--gold);border:none;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+#motion,header a{font-size:13px;padding:8px 14px;min-height:36px}
+#progress{display:flex;gap:6px;margin:0 0 1px}
+#progress button{padding:0;border:0;border-radius:0;height:40px;min-height:0;flex:1}
+#progress button:before{content:"";display:block;height:4px;border-radius:4px;background:#ffffff42;transition:background .25s}
+#progress button:hover{background:none}
+#progress button:hover:before{background:white}
+#progress .on:before{background:var(--accent)}
+#title{text-align:center;margin:0 auto;width:100%;max-width:1220px}
+h1,p{margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,min(7.05vw,8.35vh),98px);letter-spacing:-.061em;line-height:1.01;font-weight:900}
+em{font-family:Georgia,serif;color:var(--accent);font-weight:400;letter-spacing:-.05em}
+#sub{font:bold clamp(11px,1vw,13px)/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin-bottom:10px}
+#field{position:relative;width:min(100%,980px);min-height:0;justify-self:center;pointer-events:none}
+#art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#caption{justify-self:center;text-align:center;max-width:720px;line-height:1.38;font-size:clamp(16px,2.5vh,24px)}
+#methodTitle{font-size:26px;letter-spacing:-.04em;margin:28px 0 18px}
+dialog{background:var(--ink);border:1px solid #53607e;border-radius:20px;color:var(--cream);width:min(510px,92vw);padding:24px;max-height:88dvh}
+dialog::backdrop{background:#070c1ec7;backdrop-filter:blur(6px)}
+dialog p{line-height:1.5;text-wrap:pretty;padding-bottom:14px}
+dialog a{display:block;white-space:normal;border:0;border-radius:0;border-top:1px solid #ffffff42;line-height:1.4;color:var(--gold);padding:15px 0}
+dialog form{text-align:right}
+dialog form button{font-size:14px}
+#field text{font-family:Arial,sans-serif;letter-spacing:-.035em;font-weight:700}
+#field .label{font-weight:500;letter-spacing:.015em}
+#field .code{font-family:Consolas,monospace}
+@media(max-width:650px){main{gap:12px}nav{gap:6px;width:100%}footer{flex-direction:column-reverse;gap:9px}
+header b{font-size:17px}header a,#motion{font-size:12px}#method{font-size:13px}
+#progress{gap:4px}#progress button{height:34px}
+h1{font-size:clamp(31px,min(10vw,6.1vh),51px)}
+#caption{font-size:clamp(16px,2.12vh,19px)}#sub{font-size:10px;margin-bottom:8px}
+button,a{font-size:14px;padding:9px 13px}#next{min-width:98px}
+#motion{border:none;min-height:28px;padding-block:4px}header a{min-height:33px;padding:9px 12px}}
+@media(max-height:700px){main{gap:8px;padding-bottom:8px}#progress button{height:30px}
+#sub{font-size:10px;margin-bottom:4px}h1{font-size:clamp(26px,min(8.7vw,6.5vh),52px)}
+#caption{font-size:clamp(14px,2.5vh,17px)}footer{gap:5px}}
+@media(max-height:520px){main{gap:4px}#sub{display:none}header b{font-size:16px}header a,#motion{min-height:26px;padding:5px 10px}h1{font-size:26px}#caption{font-size:14px}footer{flex-direction:row}nav{width:auto}button{min-height:32px;padding:7px 12px}#progress button{height:22px}}
+@media(max-width:365px){header b{font-size:15px}#method{font-size:12px}#next{min-width:90px}nav{gap:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main><canvas id="dots" aria-hidden="true"></canvas>
+<div><div id="progress" role="navigation" aria-label="Story chapters"></div>
+<header><b>AI Usage Ledger</b><a href="https://github.com/PavolKum/ai-usage-ledger">Full project ↗</a></header></div>
+<div aria-live="polite" aria-atomic="true" id="title"><p id="sub"></p><h1></h1></div>
+<div id="field"><svg id="art" role="img"></svg></div>
+<p id="caption"></p>
+<footer><button id="motion" type="button">Pause motion</button><nav aria-label="Story"><button id="back" aria-label="Previous">←</button><button id="method" aria-haspopup="dialog">Method &amp; sources</button><button id="next">Next →</button></nav></footer>
+</main>
+<dialog aria-labelledby="methodTitle"><form method="dialog"><button>Close ×</button></form>
+<h2 id="methodTitle">How it works</h2><p>Run the demo with Python 3.11 or later. It creates fictional data in a temporary directory, without opening your assistant logs.</p><a href="https://github.com/PavolKum/ai-usage-ledger/blob/main/README-AGENTS.md">Full detail for agents ↗</a><a href="https://github.com/PavolKum/ai-usage-ledger/blob/main/demo.py">Try the offline demo ↗</a><a href="https://github.com/PavolKum/ai-usage-ledger/blob/main/VERIFICATION.md">Verification record ↗</a><a href="https://github.com/PavolKum/ai-usage-ledger/blob/main/test_usage_store.py">Tests ↗</a></dialog>
+<noscript>Enable JavaScript to view the animated story. The full project is also available on GitHub.</noscript>
+<script>
+const story={"url":"https://github.com/PavolKum/ai-usage-ledger","petals":7,"offset":4.05,"cards":[["AI usage by project","Where did the *tokens* go?","You worked on two projects with three coding assistants. The account total tells you nothing about which project used more.","bloom",null],["A fictional example","One row shows up *twice*","Two exports overlap. Add the rows blindly and you count the same message twice.","compare",["5","Rows submitted","4","Distinct events"]],["Input tokens · demo","Which project used *more*?","Each project had two events. Beacon still used 1,000 more input tokens than Aurora.","bars",[["Aurora",1500,"1,500"],["Beacon",2500,"2,500"]]],["Recorded amounts · demo","Half the prices are *missing*","Only two events carry a recorded cost. The ledger keeps those amounts separate from estimates based on a price list.","dots",[2,4,"Events with a price"]],["Second refresh · demo","What changed? *Nothing.*","Both files are unchanged. The ledger can reuse their previous results and skip reading them again.","big",["0","Files read on refresh"]],["Failure test · demo","Now *break* one file","The demo feeds the ledger a malformed file. The last good totals survive, and the status warns that coverage is incomplete.","flow",["Good data","Bad file","Warning"]],["How it works","Try it *offline*","Run the demo with Python 3.11 or later. It creates fictional data in a temporary directory, without opening your assistant logs.","quote",["python -B -S demo.py","No account needed"]],["Reading the result","What counts as *one project*?","A filter selects whole sessions. If you switched projects halfway through a conversation, the ledger still needs your help drawing that line.","bloom",null]]};
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+let page=0,motion=!media.matches;
+(function () {
+  "use strict";
+  const TAU = Math.PI * 2;
+  const F = {};
+  let cv, ctx, W = 0, H = 0, DPR = 1, N = 0;
+  let x, y, sx, sy, tx, ty, kx, ky, t0, dur, sz, ssz, tsz, al, sal, tal, col, tcol, ph, ox, oy;
+  let palette = ["#F3EEE3"];
+  let reduce = false, lastT = 0, running = false, wobble = 1, onFrame = null;
+  let pointer = { x: -1e4, y: -1e4, on: false, type: "mouse" };
+  // the ripple: hovering a block of dots lights the whole block behind a front that starts at the one dot under the
+  // pointer and travels outward at `speed` px/s. A block is a set of dots that touch; it is found from the dots'
+  // spacing, so every layout gets it. A dot the front reaches is "excited": it brightens (crest), swells and sways
+  // slowly away from the starting dot and back (`sway` = share of its size, `wobble` = sways per second), fading over
+  // `release` seconds. Under it a wave equation runs on the block's own dots and reflects off its edges; its
+  // echoes re-excite the dots lightly (`bounce`), so the edge bounce shows without any fast jitter.
+  // decay 1/s (rest: after the pointer has left; edge: extra on the rim), smooth 1/s evens out the wave, lit = share
+  // of white a lit dot keeps, hold ms the light stays after leaving.
+  const WAVE = { speed: 480, width: 0.55, kick: 4, smooth: 14, decay: 0.7, rest: 3, edge: 6, spring: 2.2, bounce: 5, bounceMax: 0.4,
+    wobble: 1.3, release: 0.65, attack: 0.07, sway: 0.16, swell: 0.12, lit: 0.26, crest: 0.36, hold: 220, holdTouch: 1200, minDots: 8 };
+  let wu, wv, wa, wl, wk, wenv, wta, wdx, wdy, wtouch, edge, comp, compN, compK, compV, compPitch, awake, nb, nbN, lightIdx, lightVal;
+  let cellStart = null, cellItems = null, gC = 16, gCols = 0, gRows = 0;
+  let topoOK = false, waveLive = false, moving = false, actComp = -1, actDot = -1, kLive = 0;
+  let lastHitT = 0, entryT = 0, entX = 0, entY = 0, emX = 0, emY = 0;
+  // the ground (base colour, chapter light, grain) is blitted under the dots: one opaque layer
+  let bgNow = null, bgPrev = null, bgT0 = 0, dotsOnly = false;
+  // the restless element: the one group of dots the viewer should tap next jitters with organic noise
+  let restMask = null, restOn = false, restT0 = 0, restAmp = 1.9, wobNow = 1, wobTarget = 1, jit = null;
+  const BG_FADE = 900;
+  let flightEnd = 0, glowIdx = null, glowCol = "#FFC21A", glowAmt = 0;
+  let sprites = {};
+  const ALPHA_LEVELS = 6;
+  // frame stats for the gate
+  const stats = { frames: 0, gaps: [] };
+  F.stats = stats;
+
+  function rnd(seed) { // mulberry32
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  F.rnd = rnd;
+
+  F.init = function (canvas, n, opts) {
+    cv = canvas; ctx = cv.getContext("2d", { alpha: !opts.opaque });
+    N = n; reduce = !!opts.reduce; palette = opts.palette || palette;
+    const A = () => new Float32Array(N);
+    x = A(); y = A(); sx = A(); sy = A(); tx = A(); ty = A(); kx = A(); ky = A();
+    t0 = A(); dur = A(); sz = A(); ssz = A(); tsz = A(); al = A(); sal = A(); tal = A();
+    ph = A(); ox = A(); oy = A();
+    col = new Uint8Array(N); tcol = new Uint8Array(N);
+    const r = rnd(7);
+    for (let i = 0; i < N; i++) { ph[i] = r() * TAU; }
+    wu = A(); wv = A(); wa = A(); wl = A(); wk = A(); wenv = A(); wta = A(); wdx = A(); wdy = A(); compK = A(); compV = A(); compPitch = A(); lightVal = A();
+    wtouch = new Uint8Array(N); edge = new Uint8Array(N); awake = new Uint8Array(N); nbN = new Uint8Array(N);
+    comp = new Int32Array(N).fill(-1); compN = new Int32Array(N); nb = new Int32Array(N * 8); lightIdx = new Int32Array(N);
+    resize();
+    window.addEventListener("resize", resize);
+    const pm = (e) => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.on = true; pointer.type = e.pointerType || "mouse"; };
+    const off = () => { pointer.on = false; };
+    window.addEventListener("pointermove", pm, { passive: true });
+    window.addEventListener("pointerdown", pm, { passive: true });
+    window.addEventListener("pointerleave", off);
+    document.documentElement.addEventListener("pointerleave", off);
+    window.addEventListener("pointercancel", off);   // a touch that turns into a scroll ends here, not in pointerup
+    window.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") pointer.on = false; });
+  };
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    sprites = {};
+    if (wu) waveReset();
+  }
+
+  // ---- the ripple ------------------------------------------------------------------
+  function waveReset() {
+    topoOK = false; actComp = -1; actDot = -1; kLive = 0;
+    if (waveLive) { wu.fill(0); wv.fill(0); wl.fill(0); wk.fill(0); wenv.fill(0); wtouch.fill(0); awake.fill(0); waveLive = false; }
+  }
+  // which dots form a block: neighbours of similar size closer than 1.32 x their nearest-neighbour distance.
+  // The wave also couples the diagonal neighbours (up to 1.55 x), which keeps its front round on a square grid.
+  function buildTopo() {
+    topoOK = true; comp.fill(-1); nbN.fill(0); compN.fill(0); gCols = 0;
+    const inc = (i) => tal[i] >= 0.05 && tsz[i] >= 1.5 && tsz[i] <= 40 && tx[i] > -20 && ty[i] > -20 && tx[i] < W + 20 && ty[i] < H + 20;
+    const sizes = []; for (let i = 0; i < N; i++) if (inc(i)) sizes.push(tsz[i]);
+    if (sizes.length < WAVE.minDots) return;
+    sizes.sort((a, b) => a - b);
+    gC = Math.min(64, Math.max(8, sizes[sizes.length >> 1] * 2.2));
+    gCols = Math.ceil((W + 40) / gC) + 1; gRows = Math.ceil((H + 40) / gC) + 1;
+    const nc = gCols * gRows;
+    cellStart = new Int32Array(nc + 1);
+    if (!cellItems || cellItems.length !== N) cellItems = new Int32Array(N);
+    const cellOf = (i) => Math.floor((ty[i] + 20) / gC) * gCols + Math.floor((tx[i] + 20) / gC);
+    for (let i = 0; i < N; i++) if (inc(i)) cellStart[cellOf(i) + 1]++;
+    for (let c = 0; c < nc; c++) cellStart[c + 1] += cellStart[c];
+    const fp = cellStart.slice(0, nc);
+    for (let i = 0; i < N; i++) if (inc(i)) cellItems[fp[cellOf(i)]++] = i;
+    const near = (i, fn) => {
+      const R = tsz[i] * 3.2, X = tx[i] + 20, Y = ty[i] + 20;
+      const c0 = Math.max(0, Math.floor((X - R) / gC)), c1 = Math.min(gCols - 1, Math.floor((X + R) / gC));
+      const r0 = Math.max(0, Math.floor((Y - R) / gC)), r1 = Math.min(gRows - 1, Math.floor((Y + R) / gC));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        for (let q = cellStart[r * gCols + c], e = cellStart[r * gCols + c + 1]; q < e; q++) {
+          const j = cellItems[q]; if (j === i) continue;
+          const k = tsz[j] / tsz[i]; if (k < 0.6 || k > 1.67) continue;
+          const dx = tx[j] - tx[i], dy = ty[j] - ty[i], d2 = dx * dx + dy * dy;
+          if (d2 <= R * R) fn(j, Math.sqrt(d2));
+        }
+      }
+    };
+    const nn = new Float32Array(N).fill(1e9);
+    for (let i = 0; i < N; i++) if (inc(i)) near(i, (j, d) => { if (d < nn[i]) nn[i] = d; });
+    const par = new Int32Array(N); for (let i = 0; i < N; i++) par[i] = i;
+    const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    for (let i = 0; i < N; i++) {
+      if (!inc(i) || nn[i] > 1e8) continue;
+      near(i, (j, d) => {
+        if (nn[j] > 1e8) return;
+        const m = Math.max(nn[i], nn[j]);
+        if (d <= m * 1.32) { const a = find(i), b = find(j); if (a !== b) par[a] = b; }
+        if (d <= m * 1.55 && nbN[i] < 8) nb[i * 8 + nbN[i]++] = j;
+      });
+    }
+    for (let i = 0; i < N; i++) if (inc(i) && nn[i] < 1e8) { const r = find(i); comp[i] = r; compN[r]++; }
+    for (let i = 0; i < N; i++) if (comp[i] >= 0 && compN[comp[i]] < WAVE.minDots) comp[i] = -1;
+    const sNN = new Float32Array(N), sD2 = new Float32Array(N), nL = new Int32Array(N), mx = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = comp[i]; if (r < 0) { nbN[i] = 0; continue; }
+      let k = 0;
+      for (let q = 0; q < nbN[i]; q++) {
+        const j = nb[i * 8 + q]; if (comp[j] !== r) continue;
+        nb[i * 8 + k++] = j; const dx = tx[j] - tx[i], dy = ty[j] - ty[i]; sD2[r] += dx * dx + dy * dy; nL[r]++;
+      }
+      nbN[i] = k; sNN[r] += nn[i]; if (k > mx[r]) mx[r] = k;
+    }
+    // a dot on the block's rim has fewer neighbours; the rim takes some of the wave, so the bounce is softer than the hit
+    for (let i = 0; i < N; i++) edge[i] = comp[i] >= 0 && nbN[i] < 0.75 * mx[comp[i]] ? 1 : 0;
+    // per block: its pitch, its wave speed (slower on a small block), and the coupling that gives that speed on that pitch
+    const bx0 = new Float32Array(N).fill(1e9), by0 = new Float32Array(N).fill(1e9), bx1 = new Float32Array(N).fill(-1e9), by1 = new Float32Array(N).fill(-1e9);
+    for (let i = 0; i < N; i++) {
+      const r = comp[i]; if (r < 0) continue;
+      if (tx[i] < bx0[r]) bx0[r] = tx[i]; if (tx[i] > bx1[r]) bx1[r] = tx[i]; if (ty[i] < by0[r]) by0[r] = ty[i]; if (ty[i] > by1[r]) by1[r] = ty[i];
+    }
+    for (let r = 0; r < N; r++) if (nL[r]) {
+      compPitch[r] = sNN[r] / compN[r];
+      compV[r] = WAVE.speed;
+      compK[r] = 4 * compV[r] * compV[r] / (sD2[r] / nL[r]);
+    }
+  }
+  // the dot of a block under the pointer (a little over one pitch of reach), or -1
+  function dotUnder(px, py) {
+    if (!gCols) return -1;
+    const R = 80, X = px + 20, Y = py + 20;
+    const c0 = Math.max(0, Math.floor((X - R) / gC)), c1 = Math.min(gCols - 1, Math.floor((X + R) / gC));
+    const r0 = Math.max(0, Math.floor((Y - R) / gC)), r1 = Math.min(gRows - 1, Math.floor((Y + R) / gC));
+    let best = -1, bd = 1e9;
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      for (let q = cellStart[r * gCols + c], e = cellStart[r * gCols + c + 1]; q < e; q++) {
+        const j = cellItems[q], k = comp[j]; if (k < 0) continue;
+        const d = Math.hypot(tx[j] - px, ty[j] - py);
+        if (d < bd && d <= compPitch[k] * 1.25 + 2) { bd = d; best = j; }
+      }
+    }
+    return best;
+  }
+  function emit(px, py, amp) {
+    const r = actComp, r2 = Math.pow(compPitch[r] * WAVE.width, 2), kick = amp * WAVE.kick;
+    for (let i = 0; i < N; i++) {
+      if (comp[i] !== r) continue;
+      const dx = tx[i] - px, dy = ty[i] - py, d2 = dx * dx + dy * dy;
+      if (d2 < r2 * 6) wu[i] += kick * Math.exp(-d2 / r2);
+    }
+    emX = px; emY = py; awake[r] = 1; waveLive = true; if (compK[r] > kLive) kLive = compK[r];
+  }
+  function release() {
+    for (let i = 0; i < N; i++) if (comp[i] === actComp) wtouch[i] = 0;
+    actComp = -1; actDot = -1;
+  }
+  // once a frame: who is under the pointer, then the wave equation on each lit block's own dots
+  function waveFrame(t, dt) {
+    if (pointer.on) {
+      if (!topoOK) { buildTopo(); if (actComp >= 0) { actComp = actDot >= 0 ? comp[actDot] : -1; if (actComp < 0) wtouch.fill(0); else awake[actComp] = 1; } }
+      const h = dotUnder(pointer.x, pointer.y);
+      if (h >= 0) {
+        const r = comp[h]; lastHitT = t; actDot = h;
+        if (r !== actComp) { if (actComp >= 0) release(); actComp = r; actDot = h; entryT = t; entX = tx[h]; entY = ty[h]; emit(entX, entY, 1); }
+        else if (Math.hypot(pointer.x - emX, pointer.y - emY) > Math.max(140, compPitch[r] * 10)) emit(pointer.x, pointer.y, 0.3);
+      }
+    }
+    if (actComp >= 0 && t - lastHitT > (pointer.type === "mouse" ? WAVE.hold : WAVE.holdTouch)) release();
+    if (!waveLive || !topoOK) return;
+    const S = Math.min(8, Math.max(1, Math.ceil(dt * Math.sqrt(kLive / 1.1)))), h = dt / S;
+    const dc = 2 * (actComp >= 0 ? WAVE.decay : WAVE.rest), damp = Math.exp(-dc * h), dampE = Math.exp(-(dc + WAVE.edge) * h), w2 = WAVE.spring * WAVE.spring, kcap = 1.1 / (h * h);
+    for (let s = 0; s < S; s++) {
+      const eta = Math.min(0.45, WAVE.smooth * h);
+      for (let i = 0; i < N; i++) {
+        const r = comp[i]; if (r < 0 || !awake[r]) continue;
+        const n = nbN[i], o = i * 8; let m = 0, mv = 0;
+        for (let q = 0; q < n; q++) { const j = nb[o + q]; m += wu[j]; mv += wv[j]; }
+        const u = wu[i], v = wv[i], K = compK[r] < kcap ? compK[r] : kcap;
+        wa[i] = (v + ((n ? K * (m / n - u) : 0) - w2 * u) * h + (n ? eta * (mv / n - v) : 0)) * (edge[i] ? dampE : damp);
+      }
+      for (let i = 0; i < N; i++) { const r = comp[i]; if (r >= 0 && awake[r]) { wv[i] = wa[i]; wu[i] += wa[i] * h; } }
+    }
+    // the front: a circle growing from the starting dot. A dot it reaches is lit for as long as the block is
+    // hovered, and excited once: wk is that kick, fading; echoes of the wave underneath add a little (bounce).
+    const front = (t - entryT) * 0.001 * (actComp >= 0 ? compV[actComp] : WAVE.speed) + 1, f2 = front * front;
+    const up = 1 - Math.exp(-dt / 0.11), dn = 1 - Math.exp(-dt / 0.26);
+    const kfade = Math.exp(-dt / WAVE.release), att = 1 - Math.exp(-dt / WAVE.attack), rel = 1 - Math.exp(-dt / 0.15);
+    let live = 0;
+    for (let i = 0; i < N; i++) {
+      const r = comp[i]; if (r < 0 || !awake[r]) continue;
+      if (r === actComp && !wtouch[i]) {
+        const dx = tx[i] - entX, dy = ty[i] - entY, d2 = dx * dx + dy * dy;
+        if (d2 < f2) {
+          const d = Math.sqrt(d2);
+          wtouch[i] = 1; wk[i] = 1; wta[i] = t;
+          if (d > 0.5) { wdx[i] = dx / d; wdy[i] = dy / d; } else { wdx[i] = 0; wdy[i] = -1; }
+        }
+      }
+      const g = wtouch[i]; wl[i] += (g - wl[i]) * (g ? up : dn);
+      wk[i] *= kfade;
+      const u = wu[i] < 0 ? -wu[i] : wu[i], echo = g ? Math.min(WAVE.bounceMax, WAVE.bounce * u) : 0;   // echoes show only behind the front
+      const tg = wk[i] > echo ? wk[i] : echo;
+      wenv[i] += (tg - wenv[i]) * (tg > wenv[i] ? att : rel);
+      if (wl[i] > 0.01 || wenv[i] > 0.01 || u > 0.01 || wv[i] > 0.05 || wv[i] < -0.05) live = 1;   // below this nothing shows
+    }
+    if (!live && actComp < 0) { wu.fill(0); wv.fill(0); wl.fill(0); wk.fill(0); wenv.fill(0); awake.fill(0); waveLive = false; kLive = 0; }
+  }
+  // for the gate: every block with its box, dot count, pitch and a dot to hover
+  F.waveBlocks = () => {
+    if (!topoOK) buildTopo();
+    const m = {};
+    for (let i = 0; i < N; i++) {
+      const r = comp[i]; if (r < 0) continue;
+      const b = m[r] || (m[r] = { id: r, n: 0, x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, pitch: compPitch[r] });
+      b.n++; b.x0 = Math.min(b.x0, tx[i]); b.x1 = Math.max(b.x1, tx[i]); b.y0 = Math.min(b.y0, ty[i]); b.y1 = Math.max(b.y1, ty[i]);
+    }
+    // px, py: the block's own dot nearest its middle (the middle itself can be a hole, as in a drawn 0)
+    for (const b of Object.values(m)) { b.d = 1e18; }
+    for (let i = 0; i < N; i++) {
+      const b = m[comp[i]]; if (!b) continue;
+      const d = Math.pow(tx[i] - (b.x0 + b.x1) / 2, 2) + Math.pow(ty[i] - (b.y0 + b.y1) / 2, 2);
+      if (d < b.d) { b.d = d; b.px = tx[i]; b.py = ty[i]; }
+    }
+    return Object.values(m);
+  };
+  F.waveAt = (px, py) => { const i = dotUnder(px, py); return i < 0 ? null : { u: wu[i], env: wenv[i], off: wenv[i] * Math.sin((performance.now() - wta[i]) * 0.006283 * WAVE.wobble), lit: wl[i] }; };
+  F.wave = (o) => { Object.assign(WAVE, o || {}); topoOK = false; return WAVE; };
+  // for the gate: the block under the pointer, how many of its dots are lit, and the largest swing anywhere
+  F.waveProbe = () => {
+    let n = 0, lit = 0, out = 0, mu = 0;
+    for (let i = 0; i < N; i++) {
+      if (actComp >= 0 && comp[i] === actComp) { n++; if (wl[i] > 0.9) lit++; } else if (wl[i] > 0.05) out++;
+      const a = Math.abs(wu[i]); if (a > mu) mu = a;
+    }
+    return { block: actComp, dots: n, lit, litElsewhere: out, maxSwing: mu, live: waveLive };
+  };
+  F.size = () => ({ W, H });
+  F.pixelSize = () => ({ w: cv.width, h: cv.height, dpr: DPR });
+  F.backdrop = (c, instant) => { bgPrev = instant || reduce ? null : bgNow; bgNow = c; bgT0 = performance.now(); };
+  F.dotsOnly = (on) => { dotsOnly = !!on; };
+  F.setPalette = (p) => { palette = p; sprites = {}; };
+  F.setWobble = (w) => { wobble = w; };
+  F.onFrame = (fn) => { onFrame = fn; };
+  let glowT0 = 0;
+  F.glow = (idx, color, amt) => { glowIdx = idx; glowCol = color || glowCol; glowAmt = amt == null ? 1 : amt; glowT0 = performance.now(); };
+
+  // ---- transitions -------------------------------------------------------------------
+  // target: {x,y,s,a,c} typed arrays (s size px, a alpha 0..1, c colour index)
+  // order: 'date' (stagger by index), 'none', or a Float32Array of 0..1 delays
+  F.fly = function (T, o) {
+    o = o || {};
+    const now = performance.now();
+    const base = reduce ? 0 : (o.duration || 1100);
+    const spread = reduce ? 0 : (o.spread == null ? 650 : o.spread);
+    const bend = o.bend == null ? 0.22 : o.bend;
+    const r = rnd(o.seed || 3);
+    let end = now;
+    for (let i = 0; i < N; i++) {
+      sx[i] = x[i] + ox[i]; sy[i] = y[i] + oy[i]; ox[i] = 0; oy[i] = 0;
+      ssz[i] = sz[i]; sal[i] = al[i];
+      tx[i] = T.x[i]; ty[i] = T.y[i]; tsz[i] = T.s[i]; tal[i] = T.a[i]; tcol[i] = T.c[i];
+      // curved path: a control point pushed sideways from the chord
+      const dx = tx[i] - sx[i], dy = ty[i] - sy[i];
+      const k = (r() - 0.5) * 2 * bend;
+      kx[i] = (sx[i] + tx[i]) / 2 - dy * k;
+      ky[i] = (sy[i] + ty[i]) / 2 + dx * k;
+      let d = 0;
+      if (o.delay) d = o.delay[i] * spread;
+      else if (o.order !== "none") d = (i / N) * spread;
+      d += r() * (reduce ? 0 : 120);
+      t0[i] = now + d;
+      const dist = Math.hypot(dx, dy);
+      dur[i] = reduce ? 1 : base * (0.75 + 0.25 * Math.min(1, dist / 600)) * (0.85 + r() * 0.3);
+      end = Math.max(end, t0[i] + dur[i]);
+    }
+    flightEnd = end; moving = true; waveReset();
+    if (reduce) { for (let i = 0; i < N; i++) { x[i] = tx[i]; y[i] = ty[i]; sz[i] = tsz[i]; al[i] = tal[i]; col[i] = tcol[i]; } }
+    return end - now;
+  };
+  F.flying = () => performance.now() < flightEnd;
+
+  // ease: accelerate, then glide in (no overshoot: navigation has no bounce)
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  // ---- frame loop ------------------------------------------------------------------
+  function spriteFor(c) {
+    if (sprites[c]) return sprites[c];
+    const s = document.createElement("canvas"); const R = 32; s.width = s.height = R * 2;
+    const g = s.getContext("2d"); const gr = g.createRadialGradient(R, R, 0, R, R, R);
+    gr.addColorStop(0, c); gr.addColorStop(0.25, c + "88"); gr.addColorStop(1, c + "00");
+    g.fillStyle = gr; g.fillRect(0, 0, R * 2, R * 2); sprites[c] = s; return s;
+  }
+
+  let bk = null, dx_ = null, bcount = null, bstart = null, border = null, bfill = null;
+  function frame(t) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    if(!motion && !window.redraw)return; window.redraw=false; const gap = lastT ? t - lastT : 16.7;
+    if (lastT) { stats.gaps.push(gap); if (stats.gaps.length > 600) stats.gaps.shift(); }
+    lastT = t; stats.frames++;
+    const flying = t < flightEnd + 30;
+    if (reduce || (flying && moving)) { if (waveLive || actComp >= 0) waveReset(); }
+    else waveFrame(t, Math.min(0.034, gap * 0.001));
+    let lightN = 0;
+    wobNow += (wobTarget - wobNow) * 0.1;
+    const wob = reduce ? 0 : wobble * wobNow, ts = t * 0.0011;
+    const rE = restOn && !reduce && !flying ? Math.min(1, (t - restT0) / 700) * restAmp : 0, rt = t * 0.001;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (bgNow && !dotsOnly) {
+      if (bgPrev && t - bgT0 < BG_FADE) { ctx.globalAlpha = 1; ctx.drawImage(bgPrev, 0, 0); ctx.globalAlpha = Math.max(0, (t - bgT0) / BG_FADE); ctx.drawImage(bgNow, 0, 0); ctx.globalAlpha = 1; }
+      else { bgPrev = null; ctx.drawImage(bgNow, 0, 0); }
+    } else ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const L = palette.length * ALPHA_LEVELS;
+    if (!bk || bk.length !== N) { bk = new Int16Array(N); dx_ = new Float32Array(N * 3); border = new Int32Array(N); }
+    if (!bcount || bcount.length !== L) { bcount = new Int32Array(L); bstart = new Int32Array(L + 1); bfill = new Int32Array(L); }
+    bcount.fill(0);
+    // pass 1: update positions, pick a colour/alpha bucket per dot (-1 = not drawn)
+    for (let i = 0; i < N; i++) {
+      if (flying) {
+        let u = (t - t0[i]) / dur[i];
+        if (u <= 0) { x[i] = sx[i]; y[i] = sy[i]; }
+        else if (u >= 1) { x[i] = tx[i]; y[i] = ty[i]; sz[i] = tsz[i]; al[i] = tal[i]; col[i] = tcol[i]; }
+        else {
+          const e = ease(u), m = 1 - e;
+          x[i] = m * m * sx[i] + 2 * m * e * kx[i] + e * e * tx[i];
+          y[i] = m * m * sy[i] + 2 * m * e * ky[i] + e * e * ty[i];
+          sz[i] = ssz[i] + (tsz[i] - ssz[i]) * e;
+          al[i] = sal[i] + (tal[i] - sal[i]) * e;
+          if (u > 0.5) col[i] = tcol[i];
+        }
+      }
+      let X = x[i], Y = y[i];
+      if (wob > 0.01) { const p = ph[i]; X += Math.sin(ts + p) * 0.7 * wob; Y += Math.cos(ts * 0.8 + p * 1.3) * 0.7 * wob; }
+      if (rE && restMask[i]) {
+        const p = ph[i];
+        const jx = rE * (0.55 * Math.sin(rt * 7.1 + p * 3.1) + 0.3 * Math.sin(rt * 12.3 + p * 5.7) + 0.15 * Math.sin(rt * 31.0 + p * 9.3));
+        const jy = rE * (0.55 * Math.cos(rt * 6.3 + p * 2.3) + 0.3 * Math.sin(rt * 13.7 + p * 4.1) + 0.15 * Math.cos(rt * 27.0 + p * 7.9));
+        X += jx; Y += jy; if (jit) { jit[i * 2] = jx; jit[i * 2 + 1] = jy; }
+      } else if (jit && jit[i * 2] !== 0) { jit[i * 2] = 0; jit[i * 2 + 1] = 0; }
+      X += ox[i]; Y += oy[i];
+      if(motion && (page===0 || page===7)){
+        const angle=Math.atan2(Y-H*.5,X-W*.5);
+        const pulse=.025*Math.sin(t*.0016+angle*3)+.014*Math.cos(t*.0024-angle*5);
+        X+=(X-W*.5)*pulse;
+        Y+=(Y-H*.5)*pulse;
+      }
+      const a = al[i]; let s = sz[i], lv = 0;
+      if (waveLive && comp[i] >= 0 && awake[comp[i]]) {   // an excited dot brightens, swells and sways out and back
+        const e = wenv[i];
+        if (e > 0.004) {
+          const sw = e * s * WAVE.sway * Math.sin((t - wta[i]) * 0.006283 * WAVE.wobble);
+          X += wdx[i] * sw; Y += wdy[i] * sw; s *= 1 + e * WAVE.swell;
+        }
+        lv = (wl[i] * WAVE.lit + e * WAVE.crest) * Math.sqrt(a);
+      }
+      if (a < 0.02 || s < 0.3 || X < -8 || Y < -8 || X > W + 8 || Y > H + 8) { bk[i] = -1; continue; }
+      if (lv > 0.04) { lightIdx[lightN++] = i; lightVal[i] = lv; }
+      const lvl = Math.min(ALPHA_LEVELS - 1, Math.round(a * (ALPHA_LEVELS - 1)));
+      const b = col[i] * ALPHA_LEVELS + lvl;
+      bk[i] = b; bcount[b]++;
+      dx_[i * 3] = X - s / 2; dx_[i * 3 + 1] = Y - s / 2; dx_[i * 3 + 2] = s;
+    }
+    // pass 2: one path per bucket, dots grouped by a counting sort
+    bstart[0] = 0; for (let b = 0; b < L; b++) { bstart[b + 1] = bstart[b] + bcount[b]; bfill[b] = bstart[b]; }
+    for (let i = 0; i < N; i++) { const b = bk[i]; if (b >= 0) border[bfill[b]++] = i; }
+    for (let b = 0; b < L; b++) {
+      if (!bcount[b]) continue;
+      const c = palette[(b / ALPHA_LEVELS) | 0], lvl = b % ALPHA_LEVELS;
+      ctx.globalAlpha = Math.max(0.06, lvl / (ALPHA_LEVELS - 1));
+      ctx.fillStyle = c; ctx.beginPath();
+      for (let q = bstart[b]; q < bstart[b + 1]; q++) {
+        const i = border[q], j = i * 3, s = dx_[j + 2];
+        if (s < 3.5) ctx.rect(dx_[j], dx_[j + 1], s, s);
+        else { const r = s / 2, cx = dx_[j] + r, cy = dx_[j + 1] + r; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, TAU); }
+      }
+      ctx.fill();
+    }
+    if (lightN) {   // the light: white laid over the lit dots, in eight steps
+      ctx.fillStyle = "#fff";
+      for (let k = 1; k <= 8; k++) {
+        let any = false;
+        for (let q = 0; q < lightN; q++) {
+          const i = lightIdx[q]; if (Math.min(8, Math.round(lightVal[i] * 10)) !== k) continue;
+          if (!any) { ctx.beginPath(); any = true; }
+          const j = i * 3, s = dx_[j + 2];
+          if (s < 3.5) ctx.rect(dx_[j], dx_[j + 1], s, s);
+          else { const r = s / 2, cx = dx_[j] + r, cy = dx_[j + 1] + r; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, TAU); }
+        }
+        if (any) { ctx.globalAlpha = k * 0.1; ctx.fill(); }
+      }
+    }
+    ctx.globalAlpha = 1;
+    const gA = glowAmt * (reduce ? 1 : Math.min(1, (t - glowT0) / 450));
+    if (glowIdx && gA > 0.01) {
+      const sp = spriteFor(glowCol); ctx.globalCompositeOperation = "lighter";
+      for (let k = 0; k < glowIdx.length; k++) {
+        const i = glowIdx[k]; const s = 6 + sz[i] * 2.2; ctx.globalAlpha = 0.42 * gA;
+        const gx = jit ? jit[i * 2] : 0, gy = jit ? jit[i * 2 + 1] : 0;
+        ctx.drawImage(sp, x[i] + ox[i] + gx - s, y[i] + oy[i] + gy - s, s * 2, s * 2);
+      }
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    }
+    if (onFrame) onFrame(t, ctx);
+  }
+  F.start = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  F.stop = () => { running = false; };
+  F.pos = (i) => ({ x: x[i] + ox[i], y: y[i] + oy[i] });
+
+  // ---- layouts --------------------------------------------------------------------
+  function T() { return { x: new Float32Array(N), y: new Float32Array(N), s: new Float32Array(N), a: new Float32Array(N), c: new Uint8Array(N) }; }
+  F.target = T;
+
+  // floating in space around a rect (the opening)
+  F.space = function (rect, o) {
+    o = o || {}; const t = T(), r = rnd(o.seed || 11);
+    const cxm = rect.x + rect.w / 2, cym = rect.y + rect.h / 2;
+    const rx = Math.max(W, H) * 0.75;
+    for (let i = 0; i < N; i++) {
+      const a = r() * TAU, d = Math.pow(r(), 0.55) * rx;
+      t.x[i] = cxm + Math.cos(a) * d * (W / Math.max(W, H)) * 1.2;
+      t.y[i] = cym + Math.sin(a) * d * (H / Math.max(W, H)) * 1.2;
+      t.s[i] = 0.8 + r() * 1.8; t.a[i] = 0.15 + r() * 0.5; t.c[i] = o.color ? o.color(i) : 0;
+    }
+    return t;
+  };
+
+  // write a string with the dots (the big number)
+  F.text = function (rect, str, o) {
+    o = o || {}; const t = T();
+    const oc = document.createElement("canvas"); const w = Math.max(10, Math.round(rect.w)), h = Math.max(10, Math.round(rect.h));
+    oc.width = w; oc.height = h; const g = oc.getContext("2d");
+    let fs = h; g.font = `900 ${fs}px Geist, sans-serif`;
+    while (g.measureText(str).width > w * 0.98 && fs > 8) { fs -= 2; g.font = `900 ${fs}px Geist, sans-serif`; }
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(str, w / 2, h / 2 + fs * 0.04);
+    const img = g.getImageData(0, 0, w, h).data;
+    // choose pitch so the samples roughly match the dots we want inside the glyphs
+    const want = Math.min(N, o.inside || N);
+    let pitch = 2, pts;
+    for (let k = 0; k < 18; k++) {
+      pts = [];
+      for (let yy = pitch / 2; yy < h; yy += pitch) for (let xx = pitch / 2; xx < w; xx += pitch) {
+        if (img[((yy | 0) * w + (xx | 0)) * 4 + 3] > 140) pts.push(xx, yy);
+      }
+      const n = pts.length / 2;
+      if (n === 0) pitch *= 0.6;
+      else if (n > want * 1.02) pitch *= Math.sqrt(n / want) * 1.01;
+      else if (n < want * 0.9) pitch *= Math.sqrt(n / want) * 0.99;
+      else break;
+      pitch = Math.min(Math.max(pitch, 1), Math.max(8, Math.min(w, h) / 2));
+    }
+    const n = pts.length / 2; const r = rnd(5);
+    // left-to-right sweep: the first dots write the first glyph
+    const order = []; for (let j = 0; j < n; j++) order.push(j);
+    order.sort((a, b) => pts[a * 2] - pts[b * 2] || pts[a * 2 + 1] - pts[b * 2 + 1]);
+    const ds = Math.max(1, pitch * 0.78);
+    for (let i = 0; i < N; i++) {
+      if (i < n) {
+        const j = order[Math.floor(i * n / Math.min(N, n))] ;
+        t.x[i] = rect.x + pts[j * 2]; t.y[i] = rect.y + pts[j * 2 + 1]; t.s[i] = ds; t.a[i] = 1;
+      } else {
+        const a = r() * TAU, d = (0.55 + r() * 0.6) * Math.max(rect.w, rect.h) * 0.75;
+        t.x[i] = rect.x + rect.w / 2 + Math.cos(a) * d; t.y[i] = rect.y + rect.h / 2 + Math.sin(a) * d * 0.8;
+        t.s[i] = 0.8 + r(); t.a[i] = 0.12 + r() * 0.2;
+      }
+      t.c[i] = o.color ? o.color(i) : 0;
+    }
+    // if fewer glyph samples than dots, spread dots over samples evenly instead
+    if (n < N && !o.halo) {
+      for (let i = 0; i < N; i++) {
+        const j = order[Math.floor(i * n / N)];
+        t.x[i] = rect.x + pts[j * 2] + (r() - 0.5) * pitch * 0.6; t.y[i] = rect.y + pts[j * 2 + 1] + (r() - 0.5) * pitch * 0.6;
+        t.s[i] = ds * 0.8; t.a[i] = 0.9;
+      }
+    }
+    t.pitch = pitch; return t;
+  };
+
+  // pack counts into columns of dots (bars made of dots). groups: Int32Array group per dot (-1 = none)
+  // returns anchors per group: {x, top, bottom, n}
+  F.columns = function (rect, groups, nG, o) {
+    o = o || {}; const t = T();
+    const counts = new Int32Array(nG); for (let i = 0; i < N; i++) if (groups[i] >= 0) counts[groups[i]]++;
+    let M = 1; for (let g = 0; g < nG; g++) M = Math.max(M, counts[g]);
+    const gap = o.gap == null ? Math.max(4, rect.w * 0.018) : o.gap;
+    const cw = (rect.w - gap * (nG - 1)) / nG;
+    let p = Math.sqrt(cw * rect.h / M);
+    for (let k = 0; k < 40; k++) { const per = Math.max(1, Math.floor(cw / p)); if (Math.ceil(M / per) * p <= rect.h) break; p *= 0.97; }
+    const per = Math.max(1, Math.floor(cw / p));
+    const ds = Math.max(0.9, p * (o.fill || 0.74));
+    const fill = new Int32Array(nG);
+    const off = (cw - per * p) / 2;
+    const r = rnd(9);
+    // dots within a column: sorted by sub-key so colour bands stack (sub: Uint8 per dot)
+    const idx = []; for (let i = 0; i < N; i++) idx.push(i);
+    if (o.sub) idx.sort((a, b) => (groups[a] - groups[b]) || (o.sub[a] - o.sub[b]) || (a - b));
+    for (const i of idx) {
+      const g = groups[i];
+      t.c[i] = o.color ? o.color(i) : 0;
+      if (g < 0) { // not in any column: drift off faint
+        t.x[i] = rect.x + r() * rect.w; t.y[i] = rect.y + rect.h + 30 + r() * 60; t.s[i] = 0.6; t.a[i] = 0; continue;
+      }
+      const k = fill[g]++, row = Math.floor(k / per), c = k % per;
+      t.x[i] = rect.x + g * (cw + gap) + off + c * p + p / 2;
+      t.y[i] = rect.y + rect.h - row * p - p / 2;
+      t.s[i] = ds; t.a[i] = o.alpha ? o.alpha(i) : 1;
+    }
+    const anchors = [];
+    for (let g = 0; g < nG; g++) {
+      const rows = Math.ceil(counts[g] / per);
+      anchors.push({ x: rect.x + g * (cw + gap) + cw / 2, top: rect.y + rect.h - rows * p, bottom: rect.y + rect.h, n: counts[g], w: cw });
+    }
+    t.anchors = anchors; t.pitch = p; return t;
+  };
+
+  // horizontal rows (bars sideways): one row per group, dots flow left to right
+  F.rows = function (rect, groups, nG, o) {
+    o = o || {}; const t = T();
+    const counts = new Int32Array(nG); for (let i = 0; i < N; i++) if (groups[i] >= 0) counts[groups[i]]++;
+    let M = 1; for (let g = 0; g < nG; g++) M = Math.max(M, counts[g]);
+    const gap = o.gap == null ? 6 : o.gap;
+    const rh = (rect.h - gap * (nG - 1)) / nG;
+    let p = Math.sqrt(rh * rect.w / M);
+    for (let k = 0; k < 40; k++) { const per = Math.max(1, Math.floor(rh / p)); if (Math.ceil(M / per) * p <= rect.w) break; p *= 0.97; }
+    const per = Math.max(1, Math.floor(rh / p)); const ds = Math.max(0.9, p * 0.74);
+    const fill = new Int32Array(nG); const r = rnd(13);
+    const offy = (rh - per * p) / 2;
+    for (let i = 0; i < N; i++) {
+      const g = groups[i]; t.c[i] = o.color ? o.color(i) : 0;
+      if (g < 0) { t.x[i] = rect.x - 40 - r() * 60; t.y[i] = rect.y + r() * rect.h; t.s[i] = 0.6; t.a[i] = 0; continue; }
+      const k = fill[g]++, col_ = Math.floor(k / per), rr = k % per;
+      t.x[i] = rect.x + col_ * p + p / 2; t.y[i] = rect.y + g * (rh + gap) + offy + rr * p + p / 2;
+      t.s[i] = ds; t.a[i] = o.alpha ? o.alpha(i) : 1;
+    }
+    const anchors = [];
+    for (let g = 0; g < nG; g++) anchors.push({ y: rect.y + g * (rh + gap) + rh / 2, left: rect.x, right: rect.x + Math.ceil(counts[g] / per) * p, n: counts[g], h: rh });
+    t.anchors = anchors; t.pitch = p; return t;
+  };
+
+  // one bubble (sunflower disc) per group, placed at given centres; area = count
+  F.bubbles = function (centres, groups, o) {
+    o = o || {}; const t = T(); const nG = centres.length;
+    const counts = new Int32Array(nG); for (let i = 0; i < N; i++) if (groups[i] >= 0) counts[groups[i]]++;
+    const p = o.pitch || 2; const ds = Math.max(0.9, p * 0.8);
+    const fill = new Int32Array(nG); const GA = Math.PI * (3 - Math.sqrt(5)); const r = rnd(17);
+    for (let i = 0; i < N; i++) {
+      const g = groups[i]; t.c[i] = o.color ? o.color(i) : 0;
+      if (g < 0) { const c0 = centres[0]; t.x[i] = c0.x + (r() - 0.5) * 40; t.y[i] = c0.y + (r() - 0.5) * 40; t.s[i] = 0.5; t.a[i] = 0; continue; }
+      const k = fill[g]++; const rad = p * Math.sqrt(k + 0.5) * 0.56, a = k * GA;
+      t.x[i] = centres[g].x + Math.cos(a) * rad; t.y[i] = centres[g].y + Math.sin(a) * rad;
+      t.s[i] = ds; t.a[i] = o.alpha ? o.alpha(i) : 1;
+    }
+    t.radius = (g) => p * Math.sqrt(counts[g] + 0.5) * 0.56;
+    t.counts = counts; return t;
+  };
+
+  // radial clock: 24 wedges, dots stacked outward
+  F.clock = function (rect, hours, o) {
+    o = o || {}; const t = T();
+    const counts = new Int32Array(24); for (let i = 0; i < N; i++) counts[hours[i]]++;
+    let M = 1; for (let h = 0; h < 24; h++) M = Math.max(M, counts[h]);
+    const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2, R = Math.min(rect.w, rect.h) / 2 * 0.98, r0 = R * (o.hole || 0.44);
+    const wedge = TAU / 24 * 0.78;
+    // pitch: fill wedge from r0 outward. dots per ring ~ wedge*r/p; total to radius r: wedge*(r^2-r0^2)/(2p^2)
+    let p = Math.sqrt(wedge * (R * R - r0 * r0) / (2 * M));
+    const ds = Math.max(0.9, p * 0.74);
+    const fill = new Int32Array(24); const ringPos = []; // per hour: current ring radius and index
+    for (let h = 0; h < 24; h++) ringPos.push({ r: r0 + p / 2, k: 0, per: Math.max(1, Math.floor(wedge * (r0 + p / 2) / p)) });
+    for (let i = 0; i < N; i++) {
+      const h = hours[i]; const st = ringPos[h];
+      if (st.k >= st.per) { st.r += p; st.k = 0; st.per = Math.max(1, Math.floor(wedge * st.r / p)); }
+      const a0 = -Math.PI / 2 + h * TAU / 24 + (TAU / 24 - wedge) / 2;
+      const a = a0 + (st.k + 0.5) * wedge / st.per;
+      st.k++; fill[h]++;
+      t.x[i] = cx + Math.cos(a) * st.r; t.y[i] = cy + Math.sin(a) * st.r; t.s[i] = ds;
+      t.a[i] = o.alpha ? o.alpha(i) : 1; t.c[i] = o.color ? o.color(i) : 0;
+    }
+    t.anchors = ringPos.map((st, h) => { const a = -Math.PI / 2 + (h + 0.5) * TAU / 24; return { a, outer: st.r, n: counts[h], cx, cy, r0 }; });
+    return t;
+  };
+
+  // set targets instantly (first paint, reduced motion)
+  F.jump = function (T_) {
+    for (let i = 0; i < N; i++) { x[i] = sx[i] = tx[i] = T_.x[i]; y[i] = sy[i] = ty[i] = T_.y[i]; sz[i] = tsz[i] = T_.s[i]; al[i] = tal[i] = T_.a[i]; col[i] = tcol[i] = T_.c[i]; }
+    flightEnd = 0; waveReset();
+  };
+  // recolour now, no flight (hover, drag). colorFn(i) -> slot, alphaFn(i) -> alpha or undefined
+  F.paint = function (colorFn, alphaFn) {
+    for (let i = 0; i < N; i++) {
+      const c = colorFn(i); if (c != null) { col[i] = c; tcol[i] = c; }
+      if (alphaFn) { const a = alphaFn(i); if (a != null) { al[i] = a; tal[i] = a; } }
+    }
+    topoOK = false;
+  };
+  F.fade = function (colorFn, alphaFn, ms) {
+    if (reduce || performance.now() < flightEnd) return F.paint(colorFn, alphaFn);
+    const now = performance.now(), d = ms || 280;
+    for (let i = 0; i < N; i++) {
+      sx[i] = tx[i] = kx[i] = x[i]; sy[i] = ty[i] = ky[i] = y[i]; ssz[i] = tsz[i] = sz[i]; sal[i] = al[i];
+      const c = colorFn(i); tcol[i] = c == null ? col[i] : c;
+      const a = alphaFn ? alphaFn(i) : null; tal[i] = a == null ? al[i] : a;
+      t0[i] = now; dur[i] = d;
+    }
+    flightEnd = now + d; moving = false; topoOK = false;
+  };
+  F.ctx = () => ctx;
+  F.count = () => N;
+  // idx: dot indices of the element to tap next (null clears). The rest of the field eases to still.
+  F.restless = function (idx, amp) {
+    if (!restMask || restMask.length !== N) { restMask = new Uint8Array(N); jit = new Float32Array(N * 2); }
+    restMask.fill(0);
+    if (!idx || !idx.length) { restOn = false; wobTarget = 1; return; }
+    for (let k = 0; k < idx.length; k++) restMask[idx[k]] = 1;
+    restOn = true; restT0 = performance.now(); restAmp = amp || 1.9; wobTarget = 0;
+  };
+  F.restlessOn = () => restOn;
+  F.calm = (on) => { wobTarget = on ? 0 : 1; };   // everything still (a page element is the target)
+  // drawn positions of every dot over two frames `ms` apart: mean movement of the restless dots, max of the rest
+  F.motionProbe = function (ms) {
+    return new Promise((res) => {
+      const a = Float32Array.from(dx_ || []);
+      setTimeout(() => {
+        const b = dx_; let tm = 0, tn = 0, rm = 0;
+        for (let i = 0; i < N; i++) {
+          if (bk[i] < 0) continue;
+          const d = Math.hypot(b[i * 3] - a[i * 3], b[i * 3 + 1] - a[i * 3 + 1]);
+          if (restMask && restMask[i]) { tm += d; tn++; } else if (d > rm) rm = d;
+        }
+        res({ targetMean: tn ? tm / tn : 0, targetDots: tn, restMax: rm });
+      }, ms || 200);
+    });
+  };
+  // where every dot has landed (whole pixels, colour, alpha): the gate compares a jump with a fresh load
+  F.dump = () => ({ x: Array.from(x, Math.round), y: Array.from(y, Math.round), c: Array.from(col), a: Array.from(al, (v) => Math.round(v * 20)), s: Array.from(sz, (v) => Math.round(v * 10)) });
+  F.checksum = () => { let h = 0; for (let i = 0; i < N; i++) h = (h * 31 + Math.round(x[i]) * 3 + Math.round(y[i]) * 7 + col[i] * 11 + Math.round(al[i] * 20)) % 1000000007; return h; };
+
+  // a loose cloud inside a rect (guess screens: nothing given away yet)
+  F.cloud = function (rect, o) {
+    o = o || {}; const t = T(), r = rnd(o.seed || 31);
+    const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+    for (let i = 0; i < N; i++) {
+      const a = r() * TAU, d = Math.sqrt(-2 * Math.log(r() + 1e-9)) * 0.38;
+      t.x[i] = cx + Math.cos(a) * d * rect.w / 2; t.y[i] = cy + Math.sin(a) * d * rect.h / 2;
+      t.s[i] = 1 + r() * 1.6; t.a[i] = (o.alpha || 0.55) * (0.4 + r() * 0.6); t.c[i] = o.color ? o.color(i) : 0;
+    }
+    return t;
+  };
+
+  // equal-height columns, one per group: each column is 100% of its group, dots sized to fit.
+  // lit(i) dots stack first from the bottom, so the lit height is the share.
+  F.share = function (rect, groups, nG, lit, o) {
+    o = o || {}; const t = T();
+    const counts = new Int32Array(nG); for (let i = 0; i < N; i++) if (groups[i] >= 0) counts[groups[i]]++;
+    const gap = o.gap == null ? Math.max(5, rect.w * 0.02) : o.gap;
+    const cw = (rect.w - gap * (nG - 1)) / nG, H = rect.h;
+    const pitch = new Float32Array(nG), per = new Int32Array(nG);
+    for (let g = 0; g < nG; g++) {
+      if (!counts[g]) continue;
+      let p = Math.sqrt(cw * H / counts[g]);
+      for (let k = 0; k < 60; k++) { const pr = Math.max(1, Math.floor(cw / p)); if (Math.ceil(counts[g] / pr) * p <= H) break; p *= 0.97; }
+      pitch[g] = Math.min(p, cw); per[g] = Math.max(1, Math.floor(cw / pitch[g]));
+    }
+    const idx = []; for (let i = 0; i < N; i++) idx.push(i);
+    idx.sort((a, b) => (groups[a] - groups[b]) || ((lit(b) ? 1 : 0) - (lit(a) ? 1 : 0)) || (a - b));
+    const fill = new Int32Array(nG), litN = new Int32Array(nG), r = rnd(41);
+    for (const i of idx) {
+      const g = groups[i]; const L = lit(i);
+      t.c[i] = o.color ? o.color(i, L) : (L ? 2 : 0);
+      if (g < 0 || !counts[g]) { t.x[i] = rect.x + r() * rect.w; t.y[i] = rect.y + rect.h + 40; t.s[i] = 0.5; t.a[i] = 0; continue; }
+      const p = pitch[g], pr = per[g], k = fill[g]++;
+      const rows = Math.ceil(counts[g] / pr), used = rows * p;
+      const row = Math.floor(k / pr), c = k % pr, off = (cw - pr * p) / 2;
+      t.x[i] = rect.x + g * (cw + gap) + off + c * p + p / 2;
+      t.y[i] = rect.y + H - row * p * (H / used) - p / 2;
+      t.s[i] = Math.max(0.9, p * 0.72); t.a[i] = L ? 1 : (o.dim == null ? 0.42 : o.dim);
+      if (L) litN[g]++;
+    }
+    t.anchors = []; for (let g = 0; g < nG; g++) t.anchors.push({ x: rect.x + g * (cw + gap) + cw / 2, w: cw, n: counts[g], lit: litN[g], top: rect.y, bottom: rect.y + H });
+    return t;
+  };
+
+  // everyone into one bright point (the end)
+  F.point = function (cx, cy, o) {
+    o = o || {}; const t = T(); const r = rnd(23); const GA = Math.PI * (3 - Math.sqrt(5));
+    const p = o.pitch || 0.5;
+    for (let i = 0; i < N; i++) {
+      const rad = p * Math.sqrt(i) * (o.spread || 1), a = i * GA;
+      t.x[i] = cx + Math.cos(a) * rad; t.y[i] = cy + Math.sin(a) * rad; t.s[i] = 1 + r(); t.a[i] = 0.9; t.c[i] = o.color ? o.color(i) : 0;
+    }
+    return t;
+  };
+
+  // dot strip (beeswarm): every dot with lane(i) >= 0 sits on a 0..1 axis by value(i), stacked centre-out in
+  // its lane. nL lanes, top to bottom. Returns per-lane anchors and xOf(v).
+  F.strip = function (rect, value, lane, nL, o) {
+    o = o || {}; const t = T();
+    const gap = o.gap == null ? 18 : o.gap;
+    const lh = (rect.h - gap * (nL - 1)) / nL;
+    // fixed bins (default 40, 2.5% each); inside a bin the dots pack into a small block, rows centre-out
+    const nb = o.bins || 40, bw = rect.w / nb;
+    const binOf = (v) => Math.min(nb - 1, Math.max(0, Math.floor(v * nb)));
+    const cnt = new Int32Array(nL * nb);
+    for (let i = 0; i < N; i++) { const l = lane(i); if (l >= 0) cnt[l * nb + binOf(value(i))]++; }
+    let M = 1; for (let q = 0; q < cnt.length; q++) M = Math.max(M, cnt[q]);
+    let p = Math.min(o.maxPitch || 14, bw);
+    for (let k = 0; k < 120; k++) { const per = Math.max(1, Math.floor(bw * 0.9 / p)); if (Math.ceil(M / per) * p <= lh * 0.96 || p <= 1.4) break; p *= 0.96; }
+    const per = Math.max(1, Math.floor(bw * 0.9 / p));
+    const fill = new Int32Array(nL * nb), r = rnd(o.seed || 43);
+    const ds = Math.max(0.9, p * (o.fill || 0.78));
+    const xOf = (v) => rect.x + v * rect.w;
+    for (let i = 0; i < N; i++) {
+      const l = lane(i); t.c[i] = o.color ? o.color(i) : 0;
+      if (l < 0) { const a = r() * TAU, d = (0.6 + r() * 0.7) * Math.max(W, H) * 0.7; t.x[i] = W / 2 + Math.cos(a) * d; t.y[i] = H / 2 + Math.sin(a) * d; t.s[i] = 0.6; t.a[i] = 0; continue; }
+      const b = binOf(value(i)), q = l * nb + b, k = fill[q]++, row = Math.floor(k / per), col = k % per;
+      const inRow = Math.min(per, cnt[q] - row * per);
+      const off = (row % 2 ? 1 : -1) * Math.ceil(row / 2) * p;               // rows centre-out
+      t.x[i] = rect.x + (b + 0.5) * bw + (col - (inRow - 1) / 2) * p; t.y[i] = rect.y + l * (lh + gap) + lh / 2 + off;
+      t.s[i] = ds; t.a[i] = o.alpha ? o.alpha(i) : 1;
+    }
+    t.anchors = []; for (let l = 0; l < nL; l++) t.anchors.push({ y: rect.y + l * (lh + gap) + lh / 2, top: rect.y + l * (lh + gap), h: lh });
+    t.xOf = xOf; t.pitch = p; return t;
+  };
+
+  // cells: each group packs its dots as a small square block inside its own cell of a grid.
+  // slots[g] = {c, r}: the group's grid position in an ncols x nrows grid over rect.
+  F.cells = function (rect, groups, slots, ncols, nrows, o) {
+    o = o || {}; const t = T(), nG = slots.length;
+    const counts = new Int32Array(nG); for (let i = 0; i < N; i++) if (groups[i] >= 0) counts[groups[i]]++;
+    let M = 1; for (let g = 0; g < nG; g++) M = Math.max(M, counts[g]);
+    const gx = o.gapX == null ? Math.max(6, rect.w * 0.03) : o.gapX, gy = o.gapY == null ? gx : o.gapY;
+    const cw = (rect.w - gx * (ncols - 1)) / ncols, ch = (rect.h - gy * (nrows - 1)) / nrows;
+    let p = Math.sqrt(cw * ch / M);
+    for (let k = 0; k < 80; k++) { const per = Math.max(1, Math.floor(cw / p)); if (Math.ceil(M / per) * p <= ch) break; p *= 0.96; }
+    if (o.maxPitch) p = Math.min(p, o.maxPitch);
+    const per = Math.max(1, Math.min(Math.floor(cw / p), Math.ceil(Math.sqrt(M * (cw / ch)))));
+    const ds = Math.max(0.9, p * (o.fill || 0.72));
+    const fill = new Int32Array(nG), r = rnd(o.seed || 47);
+    const idx = []; for (let i = 0; i < N; i++) idx.push(i);
+    if (o.sub) idx.sort((a, b) => (groups[a] - groups[b]) || (o.sub[a] - o.sub[b]) || (a - b));
+    const cellX = (g) => rect.x + slots[g].c * (cw + gx), cellY = (g) => rect.y + slots[g].r * (ch + gy);
+    for (const i of idx) {
+      const g = groups[i]; t.c[i] = o.color ? o.color(i) : 0;
+      if (g < 0) { const a = r() * TAU, d = (0.6 + r() * 0.7) * Math.max(W, H) * 0.7; t.x[i] = W / 2 + Math.cos(a) * d; t.y[i] = H / 2 + Math.sin(a) * d; t.s[i] = 0.6; t.a[i] = 0; continue; }
+      const rows = Math.ceil(counts[g] / per), k = fill[g]++, row = Math.floor(k / per), c = k % per;
+      const bw = Math.min(per, counts[g]) * p, bh = rows * p;
+      t.x[i] = cellX(g) + (cw - bw) / 2 + c * p + p / 2;
+      t.y[i] = cellY(g) + (ch - bh) / 2 + row * p + p / 2;
+      t.s[i] = ds; t.a[i] = o.alpha ? o.alpha(i) : 1;
+    }
+    t.anchors = [];
+    for (let g = 0; g < nG; g++) {
+      const rows = Math.ceil(counts[g] / per), bw = Math.min(per, counts[g]) * p, bh = rows * p;
+      t.anchors.push({ x: cellX(g), y: cellY(g), w: cw, h: ch, cx: cellX(g) + cw / 2, cy: cellY(g) + ch / 2, bw, bh, n: counts[g] });
+    }
+    t.pitch = p; return t;
+  };
+
+  window.Field = F;
+})();
+const $=q=>document.querySelector(q), F=window.Field, N=936;
+const colors=['#ffc21a','#ff5595','#f3eee3','#687597'];
+const nav=$('#progress'), art=$('#art'), dialog=$('dialog');
+const typography=document.createElement('canvas').getContext('2d');
+const nameOf=s=>s.replaceAll('*','');
+const tabs=story.cards.map((card,i)=>{
+  const b=document.createElement('button');
+  b.title=(i+1)+' · '+nameOf(card[1]);b.setAttribute('aria-label',b.title);
+  b.onclick=()=>show(i);nav.appendChild(b);return b;
+});
+const chapter=()=>Math.min(7,Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1));
+F.init($('#dots'),N,{palette:colors,reduce:false,opaque:false});F.dotsOnly(true);
+function node(tag,attrs){
+  const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))element.setAttribute(k,v);
+  art.appendChild(element);return element;
+}
+function fit(label,limit,width,cls=''){
+  typography.font=(cls==='label'?'500 ':'700 ')+limit+'px '+(cls==='code'?'Consolas,monospace':'Arial,sans-serif');
+  return Math.min(limit,limit*width/Math.max(1,typography.measureText(label).width));
+}
+function text(str,x,y,size,color=2,anchor='middle',width=1000,cls=''){
+  const px=fit(str,size,width,cls);
+  const el=node('text',{x,y:y+px*.335,'font-size':px,fill:colors[color],'text-anchor':anchor,'class':cls});
+  el.textContent=str;return el;
+}
+function layout(kind,data,instant){
+  art.replaceChildren();
+  const {x,y,width:w,height:h}=$('#field').getBoundingClientRect();
+  const cx=w/2,cy=h/2,m=Math.min(w,h),small=w<520;
+  art.setAttribute('viewBox','0 0 '+w+' '+h);
+  art.setAttribute('aria-label',kind==='bloom'?nameOf(story.cards[page][1]):data.flat().join(' · '));
+  const t=F.target();let n=0;
+  function dot(u,v,s,color=0,opacity=1){
+    if(n>=N)return;
+    t.x[n]=x+u;t.y[n]=y+v;t.s[n]=s;t.c[n]=color;t.a[n]=opacity;n++;
+  }
+  function ring(u,v,r,c,count,shape=0){
+    for(let i=0;i<count;i++){
+      const a=i*2*Math.PI/count, dist=r*(1+shape*Math.sin(6*a));
+      dot(u+dist*Math.cos(a),v+dist*Math.sin(a),Math.max(1,Math.min(7,r*4.5/count)),c);
+    }
+  }
+  const labelSize=Math.max(12,Math.min(small?17:23,h*.095));
+  if(kind==='bloom'){
+    const petals=page===0?story.petals:5;
+    for(let i=0;i<N;i++){
+      const a=i*2.39996323,r=Math.sqrt((i+.5)/N)*.41*m;
+      const f=1+.13*Math.cos(a*petals+i*.002+story.offset);
+      dot(cx+r*Math.cos(a)*f,cy+r*Math.sin(a)*f,m*.015,i%13<2?+(page===0):+(page===7));
+    }
+  }else if(kind==='tiles'){
+    const gap=Math.min(w/21,h/9,43),start=cx-gap*7;
+    for(let g=0;g<3;g++){
+      const count=[20,24,25][g],u=start+g*7*gap;
+      for(let k=0;k<count;k++){
+        dot(u+(k%5-2)*gap,cy+(1.35-Math.floor(k/5))*gap,gap*.78,[2,0,1][g]);
+      }
+      text(count,u,cy+3.05*gap,gap*1.22,[2,0,1][g]);
+      if(g<2)text('+',u+3.5*gap,cy+3.05*gap,gap*1.15);
+    }
+  }else if(kind==='grain'){
+    const L=Math.min(w*.82,h*1.32),dy=L*.34,rad=L*.053,ax=cx-L/2,ay=cy+dy/2;
+    const slope=dy/L,angle=Math.atan(slope);
+    for(let i=0;i<34;i++)for(let j=0;j<4;j++){
+      const frac=i/33;
+      dot(ax+frac*L,ay-frac*dy+L*(.012+j*.025),L*.017,3,1-j*.19);
+    }
+    node('path',{d:'M'+ax+' '+ay+' l'+L+' -'+dy,stroke:colors[2],'stroke-width':2,fill:'none'});
+    const ux=ax+L*.84-rad*Math.sin(angle),uy=ay-dy*.84-rad*Math.cos(angle);
+    const grain=node('circle',{cx:ux,cy:uy,r:rad,fill:colors[0]});
+    const point=node('circle',{cx:ax+L*.84,cy:ay-dy*.84,r:Math.max(3,rad*.18),fill:colors[1]});
+    text('10.61 mm rise',ax,ay-dy*.98,Math.min(labelSize*1.25,L*.061),0,'start',L*.57);
+    text('Contact throughout',cx,ay+L*.15,Math.min(labelSize,L*.05),2,'middle',w*.9,'label');
+    if(!instant&&motion)for(const obj of [grain,point])obj.animate([{transform:'translate('+(-L*.72)+'px,'+(dy*.72)+'px)'},{transform:'translate(0,0)'}],{duration:1700,easing:'ease-in-out',delay:400,fill:'backwards'});
+  }else if(kind==='led'){
+    const pitch=Math.min(w/42,h/21);
+    for(let i=0;i<40;i++)for(let j=0;j<18;j++){
+      const z= Math.abs(j-9-3.1*Math.sin(i/5));
+      dot(cx+pitch*(i-19.5),cy+pitch*.75*(j-8.5),pitch*.58,z<2?1:z<4?0:3,z<2?1:z<4?.45:.34);
+    }
+  }else if(kind==='wave'){
+    const nBars=45;
+    for(let a=0;a<2;a++)for(let j=0;j<nBars;j++){
+      const r=j/nBars;
+      const size=2+Math.floor(7*Math.abs(Math.sin(r*6.28))*((a===0?r:1-r)+.22));
+      for(let k=-size;k<=size;k++)dot(w*(.035+.51*a+.42*r),cy-h*.08+k*Math.min(w/124,h/32),Math.min(w/160,h/44),a);
+    }
+    for(let a=0;a<2;a++)text(data[a*2],w*(.245+.51*a),h*.82,Math.min(h*.18,w*.081),a,'middle',w*.42);
+  }else if(kind==='bars'){
+    const top=Math.max(...data.map(x=>x[1])),scale=data.every(r=>r[2].endsWith('%'))?Math.max(100,top):top;
+    const H=Math.min(h*.93,data.length*108),dy=H/data.length, left=w*.042,right=w*.958;
+    const size=Math.min(dy*.33,small?17:25);
+    data.forEach(([key,value,display],j)=>{
+      const v=cy-H/2+dy*(j+.5),c=j%3===0?0:j%3===1?1:2;
+      text(key,left,v-dy*.18,size,2,'start',w*.55,'label');
+      text(display,right,v-dy*.18,size*1.12,c,'end',w*.35);
+      const width=right-left,length=width*value/scale;
+      const thick=Math.max(4,Math.min(22,dy*.22));
+      node('rect',{x:left,y:v+dy*.14,width,height:thick,rx:thick*.3,fill:'#fff',opacity:.1});
+      const bar=node('rect',{x:left,y:v+dy*.14,width:length,height:thick,rx:thick*.3,fill:colors[c]});
+      if(!instant&&motion)bar.animate([{width:'0px'},{width:length+'px'}],{duration:680,easing:'cubic-bezier(.15,.55,.3,1)',fill:'both'});
+      const pitch=Math.max(width/100,4);
+      for(let u=pitch*.5;u<length;u+=pitch)dot(left+u,v+dy*.14+thick+pitch*.85,pitch*.45,c,.85);
+    });
+  }else if(kind==='dots'||kind==='rank'){
+    const [hits,total,label]=data;
+    const use=h*.69;
+    let cols=Math.min(total,Math.max(1,Math.round(Math.sqrt(total*w/use))));
+    if(total<=6)cols=total;
+    const rows=Math.ceil(total/cols), pitch=Math.min(w*.91/cols,use/rows,115),sz=pitch*(total>100?.69:.64);
+    for(let i=0;i<total;i++){
+      const inRow=Math.min(cols,total-Math.floor(i/cols)*cols);
+      const selected=kind==='rank'?i===hits-1:i<hits;
+      dot(cx+(i%cols-(inRow-1)/2)*pitch,cy-h*.095+(Math.floor(i/cols)-(rows-1)/2)*pitch,sz,selected?0:3);
+    }
+    text(kind==='rank'?label+' of '+total:hits+' / '+total+'   ·   '+label,cx,h*.91,labelSize*1.08,2,'middle',w*.96);
+  }else if(kind==='compare'){
+    const horizontal=w>h*.94||w>580;
+    const tileW=horizontal?w/2:w,tileH=horizontal?h:h/2;
+    const R=Math.min(tileH*.385,tileW*.385);
+    const size=Math.min(...[data[0],data[2]].map(a=>fit(a,R*.65,R*1.57)));
+    for(let i=0;i<2;i++){
+      const u=horizontal?w*(.25+.5*i):cx,v=horizontal?cy:h*(.25+.5*i);
+      ring(u,v,R,i,Math.min(132,Math.floor(R*1.14)),.022);
+      text(data[2*i],u,v-R*.14,size,i,'middle',R*1.65);
+      text(data[2*i+1],u,v+R*.28,Math.min(R*.24,labelSize),2,'middle',R*1.62,'label');
+    }
+  }else if(kind==='big'){
+    const R=m*.405;
+    for(let i=0;i<168;i++){
+      const a=i*2*Math.PI/168;
+      const len=i%7===0?5:2;
+      for(let j=0;j<len;j++){
+        const s=R*(.96+j*.032);
+        dot(cx+s*Math.cos(a),cy+s*Math.sin(a),R*.019,i%7===0?1:0,.88);
+      }
+    }
+    text(data[0],cx,cy-R*.105,R*.81,0,'middle',R*1.65);
+    text(data[1],cx,cy+R*.32,labelSize,2,'middle',R*1.61,'label');
+  }else if(kind==='flow'){
+    const vertical=small&&h>230, len=data.length;
+    const major=vertical?h:w, minor=vertical?w:h;
+    const step=major/len, r=Math.min(step*.26,minor*.25,73);
+    for(let i=0;i<len;i++){
+      const a=(i+.5)*step,c=i===len-1?1:0;
+      const u=vertical?w*.19:a,v=vertical?a:cy-r*.32;
+      ring(u,v,r,c,Math.max(25,Math.round(r*.92)));
+      text('0'+(i+1),u,v,r*.77,c);
+      if(vertical)text(data[i],w*.37,v,Math.min(step*.33,27),2,'start',w*.60);
+      else text(data[i],u,v+r*1.52,Math.min(labelSize*1.15,r*.57),2,'middle',step*.94);
+      if(i+1===len)continue;
+      const gap=step-2*r,nn=Math.max(4,Math.floor(gap/8));
+      for(let j=1;j<nn;j++){
+        const p=r+gap*j/nn;
+        dot(u+(vertical?0:p),v+(vertical?p:0),Math.min(4,gap/nn*.57),3);
+      }
+    }
+  }else if(kind==='quote'){
+    const maxW=w*.91, height=Math.min(h*.51,154),left=(w-maxW)/2;
+    for(let i=0;i<96;i++){
+      let fract=i/95;
+      const strength=(Math.cos(fract*Math.PI*2)+1)*.5;
+      const r=h*.04*(.2+.8*Math.sin(i*3.97)**2)*strength;
+      for(let j=-1;j<=1;j+=2){
+        dot(left+fract*maxW,cy+(height*.55+r)*j,Math.min(5,w/153),j===1?0:1);
+      }
+    }
+    text(data[0],cx,cy-height*.115,height*.4,0,'middle',w*.94,'code');
+    text(data[1],cx,cy+height*.24,labelSize,2,'middle',w*.94,'label');
+  }
+  while(n<N)dot(cx,cy,0,3,0);
+  window.redraw=true;
+  if(instant||!motion)F.jump(t);else F.fly(t,{duration:670,spread:240,bend:.15});
+}
+function show(index,instant=false){
+  page=Math.min(7,Math.max(0,index));
+  const [kicker,title,caption,kind,data]=story.cards[page];
+  document.body.style.setProperty('--accent',colors[page===7?1:0]);
+  tabs.forEach((b,i)=>{b.classList.toggle('on',i<=page);if(i===page)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  if(!instant&&chapter()!==page)history.replaceState(null,'','#'+(page+1));
+  $('#sub').textContent=kicker+'  /  '+(page+1)+' of 8';
+  const heading=$('h1');heading.replaceChildren();
+  title.split('*').forEach((part,i)=>{
+    if(i%2){const em=document.createElement('em');em.textContent=part;heading.append(em)}
+    else heading.append(part)
+  });
+  $('#caption').textContent=caption;
+  $('#back').disabled=page===0;$('#next').textContent=page===7?'Project ↗':'Next →';
+  heading.style.fontSize='';
+  for(let i=0;i<24&&(heading.scrollWidth>heading.clientWidth+1||$('#field').clientHeight<95);i++){
+    const fs=parseFloat(getComputedStyle(heading).fontSize);if(fs<=23)break;
+    heading.style.fontSize=fs-1+'px';
+  }
+  layout(kind,data,instant);
+  if(!instant&&motion){
+    for(const id of ['#title','#art','#caption']){
+      const el=$(id);
+      for(const a of el.getAnimations())a.cancel();
+      el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{delay:id==='#art'?220:0,duration:390,fill:'backwards',easing:'ease-out'});
+    }
+  }
+}
+function toggle(value){
+  motion=value;
+  $('#motion').textContent=motion?'Pause motion':'Animate';
+  $('#motion').setAttribute('aria-pressed',String(!motion));
+  if(!motion)document.getAnimations().forEach(a=>a.finish());
+  show(page,true)
+}
+$('#motion').onclick=()=>toggle(!motion);
+$('#method').onclick=()=>dialog.showModal();
+dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()});
+$('#back').onclick=()=>show(page-1);
+$('#next').onclick=()=>page===7?location.assign(story.url):show(page+1);
+addEventListener('keydown',e=>{
+  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
+  const i={ArrowLeft:page-1,ArrowRight:page+1,Home:0,End:7}[e.key];
+  if(i===undefined)return;e.preventDefault();show(i);if(nav.contains(document.activeElement))tabs[page].focus()
+});
+let swipe;
+addEventListener('touchstart',e=>{swipe=e.touches[0]},{passive:true});
+addEventListener('touchend',e=>{
+  if(!swipe||dialog.open)return;
+  const t=e.changedTouches[0],delta=t.clientX-swipe.clientX;
+  if(Math.abs(delta)>50&&Math.abs(delta)>Math.abs(t.clientY-swipe.clientY)*1.3)show(page-Math.sign(delta));
+  swipe=null
+},{passive:true});
+addEventListener('resize',()=>show(page,true));
+addEventListener('hashchange',()=>show(chapter()));
+media.onchange=e=>toggle(!e.matches);
+page=chapter();toggle(motion);F.start();
+
+</script>
+<!-- MIT License
+
+Copyright (c) 2026 EarBench contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+</body></html>
